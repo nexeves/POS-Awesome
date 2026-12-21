@@ -1424,6 +1424,9 @@ def create_customer(
 
         customer_doc.customer_name = customer_name
         customer_doc.custom_customer_id = customer_id   
+        mobile_changed = mobile_no != customer_doc.mobile_no
+        if mobile_changed and customer_doc.get("custom_mobile_no_edited"):
+            frappe.throw(_("Mobile number can only be changed once"))
         # customer_doc.posa_referral_company = company
         customer_doc.tax_id = tax_id
         customer_doc.posa_referral_code = referral_code
@@ -1437,10 +1440,13 @@ def create_customer(
 
         customer_doc.save(ignore_permissions=True)
 
-        if mobile_no != customer_doc.mobile_no:
+        if mobile_changed:
             set_customer_info(customer_doc.name, "mobile_no", mobile_no)
-        if email_id != customer_doc.email_id:
-            set_customer_info(customer_doc.name, "email_id", email_id)
+            frappe.db.set_value(
+                "Customer", customer_doc.name, "custom_mobile_no_edited", 1
+    )
+        # if email_id != customer_doc.email_id:
+        #     set_customer_info(customer_doc.name, "email_id", email_id)
 
         return customer_doc
 

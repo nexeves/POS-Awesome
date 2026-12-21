@@ -46,7 +46,6 @@
                   background-color="white"
                   hide-details
                   v-model="mobile_no"
-                  :disabled="!!customer_id"
                   :loading="lookup_status === 'checking'"
                 ></v-text-field>
               </v-col>
