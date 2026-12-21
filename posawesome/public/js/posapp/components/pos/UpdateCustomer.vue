@@ -46,7 +46,6 @@
                   background-color="white"
                   hide-details
                   v-model="mobile_no"
-                  :disabled="!!customer_id"
                   :loading="lookup_status === 'checking'"
                 ></v-text-field>
               </v-col>
@@ -59,6 +58,7 @@
                   hide-details
                   v-model="custom_customer_id"
                   required
+                  :readonly="!!customer_id"
                 ></v-text-field>
               </v-col>
               <v-col cols="6">
@@ -99,6 +99,16 @@
                   @input="custom_location = custom_location.toUpperCase()"
                 ></v-text-field>
               </v-col>
+              <v-col cols="6">
+  <v-text-field
+    dense
+    type="date"
+    :label="frappe._('Birthday')"
+    v-model="birthday"
+    :readonly="!!birthday"
+    hide-details
+  ></v-text-field>
+</v-col>
               <v-col cols="6" v-if="loyalty_program">
                 <v-text-field
                   v-model="loyalty_program"
