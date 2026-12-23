@@ -47,6 +47,7 @@
                   hide-details
                   v-model="mobile_no"
                   :readonly="mobile_readonly"
+                  :disabled="mobile_readonly"
                   :hint="mobile_readonly ? frappe._('Mobile number already changed once') : ''"
                   :persistent-hint="mobile_readonly"
                   :loading="lookup_status === 'checking'"
@@ -60,8 +61,9 @@
                   background-color="white"
                   hide-details
                   v-model="custom_customer_id"
-                  required
                   :readonly="!!customer_id"
+                  :disabled="!!customer_id"
+                  required
                 ></v-text-field>
               </v-col>
               <v-col cols="6">
