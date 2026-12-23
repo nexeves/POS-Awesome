@@ -46,6 +46,9 @@
                   background-color="white"
                   hide-details
                   v-model="mobile_no"
+                  :readonly="mobile_readonly"
+                  :hint="mobile_readonly ? frappe._('Mobile number already changed once') : ''"
+                  :persistent-hint="mobile_readonly"
                   :loading="lookup_status === 'checking'"
                 ></v-text-field>
               </v-col>
@@ -101,11 +104,12 @@
               </v-col>
               <v-col cols="6">
   <v-text-field
+    class="birthday-date-field"
     dense
     type="date"
     :label="frappe._('Birthday')"
     v-model="birthday"
-    :readonly="!!birthday"
+    :disabled="birthday_readonly"
     hide-details
   ></v-text-field>
 </v-col>
@@ -157,6 +161,8 @@ export default {
     referral_code: '',
     birthday: null,
     birthday_menu: false,
+    birthday_readonly: false,
+    mobile_readonly: false,
     group: '',
     groups: [],
     territory: '',
@@ -244,6 +250,8 @@ export default {
       this.mobile_no = '';
       this.referral_code = '';
       this.birthday = '';
+      this.birthday_readonly = false;
+      this.mobile_readonly = false;
       this.group = frappe.defaults.get_user_default('Customer Group');
       this.territory = frappe.defaults.get_user_default('Territory');
       this.customer_id = '';
@@ -363,6 +371,8 @@ export default {
         this.mobile_no = data.mobile_no;
         this.referral_code = data.referral_code;
         this.birthday = data.birthday;
+        this.birthday_readonly = !!data.birthday;
+        this.mobile_readonly = data.mobile_edit_allowed === false;
         this.group = data.customer_group;
         this.territory = data.territory;
         this.loyalty_points = data.loyalty_points;
@@ -385,3 +395,9 @@ export default {
   },
 };
 </script>
+<style>
+.birthday-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: brightness(0);
+    opacity: 1;
+}
+</style>
