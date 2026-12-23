@@ -29,6 +29,10 @@
       <v-icon left>mdi-file-document-outline</v-icon>
         Return Invoice
       </v-btn>
+      <v-btn text color="primary" :disabled="!pos_profile" @click="open_expense_receipt">
+        <v-icon left>mdi-cash-multiple</v-icon>
+        {{ __('Expense / Receipt / Deposit') }}
+      </v-btn>
       <div class="text-center">
         <v-menu offset-y>
           <template v-slot:activator="{ on, attrs }">
@@ -213,6 +217,9 @@ export default {
         '_blank'
       );
       win.focus();
+    },
+    open_expense_receipt() {
+      evntBus.$emit('open_expense_receipt');
     },
     close_shift_dialog() {
       evntBus.$emit('open_closing_dialog');
