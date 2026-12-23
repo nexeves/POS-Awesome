@@ -3,6 +3,7 @@
     <v-main>
       <Navbar @changePage="setPage($event)"></Navbar>
       <component v-bind:is="page" class="mx-4 md-4"></component>
+      <ExpenseReceipt></ExpenseReceipt>
     </v-main>
   </v-app>
 </template>
@@ -11,6 +12,7 @@
 import Navbar from './components/Navbar.vue';
 import POS from './components/pos/Pos.vue';
 import Payments from './components/payments/Pay.vue';
+import ExpenseReceipt from './components/expense/ExpenseReceipt.vue';
 
 export default {
   data: function () {
@@ -22,6 +24,7 @@ export default {
     Navbar,
     POS,
     Payments,
+    ExpenseReceipt,
   },
   methods: {
     setPage(page) {
