@@ -257,9 +257,6 @@ fixtures = [
                     "POS Profile-posa_allow_reconcile_payments",
                     "POS Profile-column_break_uolvm",
                     "POS Profile-posa_allow_mpesa_reconcile_payments",
-                    "Journal Entry-posa_entry_type",
-                    "Journal Entry-posa_pos_profile",
-                    "Journal Entry-posa_pos_opening_shift",
                 ),
             ]
         ],
