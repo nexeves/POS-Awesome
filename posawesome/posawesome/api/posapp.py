@@ -1050,6 +1050,25 @@ def get_stock_availability(item_code, warehouse):
     return actual_qty
 
 
+def mobile_number_already_edited(customer):
+    versions = frappe.get_all(
+        "Version",
+        filters={
+            "ref_doctype": "Customer",
+            "docname": customer
+        },
+        fields=["data"]
+    )
+
+    for version in versions:
+        data = json.loads(version.data or "{}")
+
+        for change in data.get("changed", []):
+            if change[0] == "mobile_no":
+                return True
+
+    return False
+
 @frappe.whitelist()
 def create_customer(
     customer_id=None,
@@ -1115,8 +1134,16 @@ def create_customer(
 
         customer_doc = frappe.get_doc("Customer", customer_id)
 
+        old_mobile_no = customer_doc.mobile_no or ""
+        new_mobile_no = mobile_no or ""
+
+        mobile_changed = old_mobile_no != new_mobile_no
+
+        if mobile_changed and mobile_number_already_edited(customer_doc.name):
+            frappe.throw(_("Mobile number can only be edited once"))
+
         customer_doc.customer_name = customer_name
-        customer_doc.custom_customer_id = customer_id   
+        customer_doc.custom_customer_id = customer_id
         customer_doc.posa_referral_company = company
         customer_doc.tax_id = tax_id
         customer_doc.posa_referral_code = referral_code
@@ -1127,13 +1154,23 @@ def create_customer(
         customer_doc.gender = gender
         customer_doc.custom_location = custom_location
 
-
         customer_doc.save(ignore_permissions=True)
 
-        if mobile_no != customer_doc.mobile_no:
-            set_customer_info(customer_doc.name, "mobile_no", mobile_no)
-        if email_id != customer_doc.email_id:
-            set_customer_info(customer_doc.name, "email_id", email_id)
+        if mobile_changed:
+            set_customer_info(customer_doc.name, "mobile_no", new_mobile_no)
+
+            frappe.get_doc({
+                "doctype": "Version",
+                "ref_doctype": "Customer",
+                "docname": customer_doc.name,
+                "data": json.dumps({
+                    "changed": [
+                        ["mobile_no", old_mobile_no, new_mobile_no]
+                    ]
+                })
+            }).insert(ignore_permissions=True)
+
+        customer_doc.reload()
 
         return customer_doc
 
@@ -1765,6 +1802,7 @@ def get_customer_info(customer):
 
     res["email_id"] = customer.email_id
     res["mobile_no"] = customer.mobile_no
+    res["mobile_edit_allowed"] = not mobile_number_already_edited(customer.name)
     res["image"] = customer.image
     res["loyalty_program"] = customer.loyalty_program
     res["customer_price_list"] = customer.default_price_list
