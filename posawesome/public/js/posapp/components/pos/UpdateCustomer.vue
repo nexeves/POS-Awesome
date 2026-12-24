@@ -25,6 +25,8 @@
                 background-color="white"
                 hide-details
                 v-model="custom_customer_id"
+                :readonly="!!customer_id"
+                :disabled="!!customer_id"
                 required
 
               ></v-text-field>
@@ -58,6 +60,10 @@
                   background-color="white"
                   hide-details
                   v-model="mobile_no"
+                  :readonly="mobile_readonly"
+                  :disabled="mobile_readonly"
+                  :hint="mobile_readonly ? frappe._('Mobile number already changed once') : ''"
+                  :persistent-hint="mobile_readonly"
                 ></v-text-field>
               </v-col>
               <!-- <v-col cols="6">
@@ -87,38 +93,6 @@
                   hide-details
                   v-model="referral_code"
                 ></v-text-field>
-              </v-col>
-              <v-col cols="6">
-                <v-menu
-                  ref="birthday_menu"
-                  v-model="birthday_menu"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  dense
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      v-model="birthday"
-                      :label="frappe._('Birthday')"
-                      readonly
-                      dense
-                      clearable
-                      hide-details
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    v-model="birthday"
-                    color="primary"
-                    no-title
-                    scrollable
-                    :max="frappe.datetime.now_date()"
-                    @input="birthday_menu = false"
-                  >
-                  </v-date-picker>
-                </v-menu>
               </v-col>
               <v-col cols="6">
                 <v-autocomplete
@@ -162,6 +136,17 @@
                   v-model="custom_location"
                 ></v-text-field>
               </v-col>
+              <v-col cols="6">
+  <v-text-field
+    class="birthday-date-field"
+    dense
+    type="date"
+    :label="frappe._('Birthday')"
+    v-model="birthday"
+    :disabled="birthday_readonly"
+    hide-details
+  ></v-text-field>
+</v-col>
               <v-col cols="6" v-if="loyalty_program">
                 <v-text-field
                   v-model="loyalty_program"
@@ -212,6 +197,8 @@ export default {
     referral_code: '',
     birthday: null,
     birthday_menu: false,
+    birthday_readonly: false,
+    mobile_readonly: false,
     group: '',
     groups: [],
     territory: '',
@@ -236,6 +223,8 @@ export default {
       // this.email_id = '';
       this.referral_code = '';
       this.birthday = '';
+      this.birthday_readonly = false;
+      this.mobile_readonly = false;
       this.group = frappe.defaults.get_user_default('Customer Group');
       this.territory = frappe.defaults.get_user_default('Territory');
       this.customer_id = '';
@@ -392,6 +381,8 @@ export default {
         // this.email_id = data.email_id;
         this.referral_code = data.referral_code;
         this.birthday = data.birthday;
+        this.birthday_readonly = !!data.birthday;
+        this.mobile_readonly = data.mobile_edit_allowed === false;
         this.group = data.customer_group;
         this.territory = data.territory;
         this.loyalty_points = data.loyalty_points;
@@ -416,3 +407,9 @@ export default {
   },
 };
 </script>
+<style>
+.birthday-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: brightness(0);
+    opacity: 1;
+}
+</style>
