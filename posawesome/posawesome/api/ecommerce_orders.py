@@ -201,6 +201,21 @@ def _attach_prepayments(orders):
     return orders
 
 
+def get_ecommerce_print_format():
+    """The print format for invoices made from an app order, or None.
+
+    None whenever it cannot be used (alrasam not installed or older than the
+    setting, format deleted or disabled), so the till falls back to the POS
+    Profile's own format instead of failing to print.
+    """
+    if not frappe.db.exists("DocType", "Ecommerce Order Settings"):
+        return None
+    name = frappe.get_cached_doc("Ecommerce Order Settings").get("pos_print_format")
+    if name and frappe.db.exists("Print Format", {"name": name, "disabled": 0}):
+        return name
+    return None
+
+
 @frappe.whitelist()
 def get_ecommerce_orders(pos_profile, billing_filter="Pending", search=None, limit=200):
     """List ecommerce orders for this terminal, newest first."""
