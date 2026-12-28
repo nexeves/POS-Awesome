@@ -126,6 +126,7 @@ def update_opening_shift_data(data, pos_profile):
     )
     data["stock_settings"] = {}
     data["stock_settings"].update({"allow_negative_stock": allow_negative_stock})
+    data["ecommerce_print_format"] = ecommerce_orders.get_ecommerce_print_format()
 
 
 @frappe.whitelist()

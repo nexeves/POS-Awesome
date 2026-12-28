@@ -160,6 +160,7 @@
 
 <script>
 import { evntBus } from '../bus';
+import invoice_print_format from '../print_format';
 
 export default {
   // components: {MyPopup},
@@ -185,6 +186,8 @@ export default {
       freezeTitle: '',
       freezeMsg: '',
       last_invoice: '',
+      last_invoice_is_ecommerce: false,
+      ecommerce_print_format: null,
       ecommerce_count: 0,
       ecommerce_poll: null,
       ecommerce_subscribed: false,
@@ -379,9 +382,11 @@ export default {
     },
     print_last_invoice() {
       if (!this.last_invoice) return;
-      const print_format =
-        this.pos_profile.print_format_for_online ||
-        this.pos_profile.print_format;
+      const print_format = invoice_print_format(
+        this.pos_profile,
+        this.ecommerce_print_format,
+        this.last_invoice_is_ecommerce
+      );
       const letter_head = this.pos_profile.letter_head || 0;
       const url =
         frappe.urllib.get_base_url() +
@@ -415,6 +420,7 @@ export default {
       });
       evntBus.$on('register_pos_profile', (data) => {
         this.pos_profile = data.pos_profile;
+        this.ecommerce_print_format = data.ecommerce_print_format;
         if (this.pos_profile.posa_use_pos_awesome_payments) {
           this.add_page({
             text: 'Payments',
@@ -431,8 +437,9 @@ export default {
         }
         this.start_ecommerce_watch();
       });
-      evntBus.$on('set_last_invoice', (data) => {
+      evntBus.$on('set_last_invoice', (data, is_ecommerce_order) => {
         this.last_invoice = data;
+        this.last_invoice_is_ecommerce = !!is_ecommerce_order;
       });
       evntBus.$on('freeze', (data) => {
         this.freeze = true;

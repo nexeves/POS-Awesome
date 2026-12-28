@@ -794,11 +794,13 @@
 <script>
 import { evntBus } from "../../bus";
 import format from "../../format";
+import invoice_print_format from "../../print_format";
 export default {
   mixins: [format],
   data: () => ({
     loading: false,
     pos_profile: "",
+    ecommerce_print_format: null,
     invoice_doc: "",
     loyalty_amount: 0,
     posa_redeem_loyalty_without_offer: false,
@@ -1043,7 +1045,11 @@ export default {
             if (print) {
               vm.load_print_page();
             }
-            evntBus.$emit("set_last_invoice", vm.invoice_doc.name);
+            evntBus.$emit(
+              "set_last_invoice",
+              vm.invoice_doc.name,
+              vm.invoice_doc.custom_ecommerce_sales_order
+            );
             evntBus.$emit("show_mesage", {
               text: `Invoice ${r.message.name} is Submited`,
               color: "success",
@@ -1103,9 +1109,11 @@ export default {
       });
     },
     load_print_page() {
-      const print_format =
-        this.pos_profile.print_format_for_online ||
-        this.pos_profile.print_format;
+      const print_format = invoice_print_format(
+        this.pos_profile,
+        this.ecommerce_print_format,
+        this.invoice_doc.custom_ecommerce_sales_order
+      );
       const letter_head = this.pos_profile.letter_head || 0;
       const url =
         frappe.urllib.get_base_url() +
@@ -1694,6 +1702,7 @@ export default {
       });
       evntBus.$on("register_pos_profile", (data) => {
         this.pos_profile = data.pos_profile;
+        this.ecommerce_print_format = data.ecommerce_print_format;
         this.get_mpesa_modes();
       });
       evntBus.$on("add_the_new_address", (data) => {

@@ -897,6 +897,7 @@
 import { evntBus } from "../../bus";
 import { posStore } from "../../store";
 import format from "../../format";
+import invoice_print_format from "../../print_format";
 import Customer from "./Customer.vue";
 
 export default {
@@ -904,6 +905,7 @@ export default {
   data() {
     return {
       pos_profile: "",
+      ecommerce_print_format: null,
       pos_opening_shift: "",
       stock_settings: "",
       invoice_doc: "",
@@ -3135,10 +3137,12 @@ export default {
         }, 0);
       }
     },
-    load_print_page(invoice_name) {
-      const print_format =
-        this.pos_profile.print_format_for_online ||
-        this.pos_profile.print_format;
+    load_print_page(invoice_name, is_ecommerce_order) {
+      const print_format = invoice_print_format(
+        this.pos_profile,
+        this.ecommerce_print_format,
+        is_ecommerce_order
+      );
       const letter_head = this.pos_profile.letter_head || 0;
       const url =
         frappe.urllib.get_base_url() +
@@ -3170,13 +3174,15 @@ export default {
         return;
       }
       let invoice_name = this.invoice_doc.name;
+      // Read before new_invoice() clears the cart.
+      const is_ecommerce_order = this.from_ecommerce_order;
       frappe.run_serially([
         () => {
           const invoice_doc = this.new_invoice();
           invoice_name = invoice_doc.name ? invoice_doc.name : invoice_name;
         },
         () => {
-          this.load_print_page(invoice_name);
+          this.load_print_page(invoice_name, is_ecommerce_order);
         },
       ]);
     },
@@ -3227,6 +3233,7 @@ export default {
   mounted() {
     evntBus.$on("register_pos_profile", (data) => {
       this.pos_profile = data.pos_profile;
+      this.ecommerce_print_format = data.ecommerce_print_format;
       this.customer = data.pos_profile.customer;
       this.pos_opening_shift = data.pos_opening_shift;
       this.stock_settings = data.stock_settings;
