@@ -457,7 +457,11 @@ def get_customer_names(pos_profile):
             """
             SELECT name, mobile_no, email_id, tax_id, customer_name, primary_address
             FROM `tabCustomer`
-            WHERE custom_customer_category = 'POS' AND disabled = 0
+            WHERE (
+                    custom_customer_category IN ('POS', 'Ecommerce')
+                    OR customer_group = 'Ecommerce'
+                )
+                AND disabled = 0
             ORDER by name
             """.format(
                 condition
